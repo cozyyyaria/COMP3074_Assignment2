@@ -1,13 +1,32 @@
 // screens/AboutScreen.js
-// The About screen: will show my name and student ID (Issue #3).
-// For now it's a placeholder so we can test navigation.
+// The About screen: shows my full name and student ID (assignment requirement).
+// It can be opened from the drawer menu, and has a button to go back to Main.
 
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-export default function AboutScreen() {
+// React Navigation automatically passes a `navigation` prop to every screen
+// registered with <Drawer.Screen>. We "destructure" it: { navigation }
+// is shorthand for props.navigation.
+export default function AboutScreen({ navigation }) {
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>About (coming soon)</Text>
+      <View style={styles.card}>
+        <Text style={styles.label}>Full name</Text>
+        <Text style={styles.value}>Ariana Cruz</Text>
+
+        <Text style={styles.label}>Student ID</Text>
+        <Text style={styles.value}>101346000</Text>
+      </View>
+
+      {/* Pressable = a touchable area. onPress runs when it's tapped.
+          navigation.navigate('Main') switches to the screen named "Main"
+          in App.js. This is a second way back besides the drawer menu. */}
+      <Pressable
+        style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+        onPress={() => navigation.navigate('Main')}
+      >
+        <Text style={styles.buttonText}>Back to Calculator</Text>
+      </Pressable>
     </View>
   );
 }
@@ -15,11 +34,39 @@ export default function AboutScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
+    padding: 24,
     justifyContent: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: '#f4f6fb',
   },
-  text: {
-    fontSize: 18,
+  card: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 24,
+    marginBottom: 24,
+    elevation: 2, // Android shadow
+  },
+  label: {
+    fontSize: 14,
+    color: '#666',
+  },
+  value: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#222',
+    marginBottom: 16,
+  },
+  button: {
+    backgroundColor: '#1e6fd9',
+    paddingVertical: 14,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  buttonPressed: {
+    opacity: 0.7, // visual feedback while the finger is down
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 });
