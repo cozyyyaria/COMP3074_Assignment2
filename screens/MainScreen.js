@@ -1,6 +1,8 @@
 // screens/MainScreen.js
 // The Main screen: the pay calculator.
-// Flow: user types 3 values -> taps Calculate -> results card appears.
+// Flow: user types 3 values -> taps Calculate -> inputs are validated ->
+//       either error messages appear under the bad fields, or the
+//       results card appears.
 
 import { useState } from 'react';
 import {
@@ -13,6 +15,30 @@ import {
   View,
 } from 'react-native';
 import { calculatePay } from '../utils/payCalculator';
+import { validateInputs } from '../utils/validateInputs';
+
+// One labelled input with an optional error message underneath.
+// Used 3 times below, so the screen code isn't repeated.
+function Field({ label, value, onChangeText, placeholder, error }) {
+  return (
+    <View>
+      <Text style={styles.label}>{label}</Text>
+      {/* A "controlled input": value comes FROM state, and every keystroke
+          calls onChangeText, which updates state -> React re-renders. */}
+      <TextInput
+        // Style arrays: later styles override earlier ones, so a field with
+        // an error gets a red border on top of the normal input style.
+        style={[styles.input, error && styles.inputError]}
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        keyboardType="decimal-pad" // shows the number keyboard on Android
+      />
+      {/* Only render the error text if there IS an error. */}
+      {error && <Text style={styles.errorText}>{error}</Text>}
+    </View>
+  );
+}
 
 // Formats a number as money, e.g. 950 -> "$950.00"
 function formatMoney(amount) {
@@ -46,19 +72,33 @@ export default function MainScreen() {
   // results card stays hidden until the user presses Calculate.
   const [result, setResult] = useState(null);
 
+  // Error message for each field (null = no error).
+  const [errors, setErrors] = useState({});
+
   // Runs when the Calculate button is pressed.
   function handleCalculate() {
     // Close the on-screen keyboard so it doesn't cover the results.
     Keyboard.dismiss();
 
-    // Convert the text from the inputs into numbers.
-    // Tax is typed as a percentage (13), but the formula needs a decimal (0.13).
-    const hoursNumber = Number(hours);
-    const rateNumber = Number(hourlyRate);
-    const taxDecimal = Number(taxRate) / 100;
+    // 1) VALIDATE: turn the text into numbers, or get error messages.
+    //    (Tax % -> decimal happens inside validateInputs.)
+    const { isValid, values, errors: newErrors } = validateInputs(
+      hours,
+      hourlyRate,
+      taxRate
+    );
+    setErrors(newErrors);
 
-    // Saving to state makes React re-render and show the results card.
-    setResult(calculatePay(hoursNumber, rateNumber, taxDecimal));
+    // 2) If anything is wrong, hide old results and stop here.
+    //    This "early return" is what prevents NaN or a crash.
+    if (!isValid) {
+      setResult(null);
+      return;
+    }
+
+    // 3) CALCULATE with clean numbers. Saving to state makes React
+    //    re-render and show the results card.
+    setResult(calculatePay(values.hours, values.hourlyRate, values.taxRate));
   }
 
   return (
@@ -70,33 +110,26 @@ export default function MainScreen() {
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.label}>Hours worked</Text>
-      {/* A "controlled input": value comes FROM state, and every keystroke
-          calls onChangeText, which updates state -> React re-renders. */}
-      <TextInput
-        style={styles.input}
+      <Field
+        label="Hours worked"
         value={hours}
         onChangeText={setHours}
         placeholder="e.g. 45"
-        keyboardType="decimal-pad" // shows the number keyboard on Android
+        error={errors.hours}
       />
-
-      <Text style={styles.label}>Hourly rate ($)</Text>
-      <TextInput
-        style={styles.input}
+      <Field
+        label="Hourly rate ($)"
         value={hourlyRate}
         onChangeText={setHourlyRate}
         placeholder="e.g. 20"
-        keyboardType="decimal-pad"
+        error={errors.hourlyRate}
       />
-
-      <Text style={styles.label}>Tax rate (%)</Text>
-      <TextInput
-        style={styles.input}
+      <Field
+        label="Tax rate (%)"
         value={taxRate}
         onChangeText={setTaxRate}
         placeholder="e.g. 13"
-        keyboardType="decimal-pad"
+        error={errors.taxRate}
       />
 
       <Pressable
@@ -144,6 +177,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 16,
+  },
+  inputError: {
+    borderColor: '#d93025', // red border when the field is invalid
+  },
+  errorText: {
+    color: '#d93025',
+    fontSize: 13,
+    marginTop: 4,
   },
   button: {
     backgroundColor: '#1e6fd9',
