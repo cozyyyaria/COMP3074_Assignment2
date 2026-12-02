@@ -25,8 +25,15 @@ export default function App() {
           (the navigation "state"). Every app using React Navigation needs
           exactly one, at the top. */}
       <NavigationContainer>
-        {/* initialRouteName: the screen shown when the app first opens. */}
-        <Drawer.Navigator initialRouteName="Main">
+        {/* initialRouteName: the screen shown when the app first opens.
+            screenOptions.drawerStyle: a FIXED drawer width. Without it, the
+            drawer library sometimes measures the screen as 0px wide on the
+            first render and keeps the drawer panel hidden (you'd only see the
+            grey overlay). Giving width + maxWidth avoids that bug. */}
+        <Drawer.Navigator
+          initialRouteName="Main"
+          screenOptions={{ drawerStyle: { width: 280, maxWidth: 280 } }}
+        >
           {/* name    -> the ID we use in code: navigation.navigate('Main')
               options.title -> the text shown in the header and drawer menu */}
           <Drawer.Screen
