@@ -1,16 +1,30 @@
 // screens/AboutScreen.js
+//
+// WHAT THIS FILE DOES
 // The About screen: shows my full name and student ID (assignment requirement).
-// It can be opened from the drawer menu, and has a button to go back to Main.
+//
+// HOW YOU GET HERE AND BACK
+//   - Open it:  drawer menu (☰) -> "About"   (set up in App.js)
+//   - Go back:  the "Back to Calculator" button below,
+//               OR the drawer menu -> "Pay Calculator"
+//
+// It has no state and no logic: it only DISPLAYS information,
+// so it's a simple component that returns the layout.
 
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-// React Navigation automatically passes a `navigation` prop to every screen
-// registered with <Drawer.Screen>. We "destructure" it: { navigation }
-// is shorthand for props.navigation.
+// THE `navigation` PROP:
+// Every screen registered with <Drawer.Screen> in App.js automatically
+// receives a `navigation` prop from React Navigation. It's the object used
+// to change screens. `{ navigation }` "destructures" it, which is shorthand
+// for writing props.navigation.
 export default function AboutScreen({ navigation }) {
   return (
+    // 1. Whole screen (this is still JavaScript, so // works here)
     <View style={styles.container}>
+      {/* 2. White card with my info */}
       <View style={styles.card}>
+        {/* label = small grey text, value = big bold text */}
         <Text style={styles.label}>Full name</Text>
         <Text style={styles.value}>Ariana Cruz</Text>
 
@@ -18,10 +32,15 @@ export default function AboutScreen({ navigation }) {
         <Text style={styles.value}>101346000</Text>
       </View>
 
-      {/* Pressable = a touchable area. onPress runs when it's tapped.
-          navigation.navigate('Main') switches to the screen named "Main"
-          in App.js. This is a second way back besides the drawer menu. */}
-      <Pressable
+      {/* BACK TO CALCULATOR BUTTON
+          - Pressable: a touchable area; onPress runs when it's tapped.
+          - navigation.navigate('Main') switches to the screen whose
+            name="Main" in App.js (the calculator).
+          - The calculator keeps what was typed: the drawer keeps screens
+            alive, so going back doesn't reset the inputs or results.
+          - The style function gets `pressed` (true while the finger is down)
+            and adds buttonPressed (opacity 0.7) as visual feedback. */}
+      <Pressable // 3. the button
         style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
         onPress={() => navigation.navigate('Main')}
       >
@@ -31,6 +50,9 @@ export default function AboutScreen({ navigation }) {
   );
 }
 
+// ---------- STYLES ----------
+// Same look as the Main screen: light background, white card with a
+// shadow (elevation), and the same blue button.
 const styles = StyleSheet.create({
   container: {
     flex: 1,

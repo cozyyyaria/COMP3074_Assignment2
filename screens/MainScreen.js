@@ -1,8 +1,17 @@
 // screens/MainScreen.js
-// The Main screen: the pay calculator.
-// Flow: user types 3 values -> taps Calculate -> inputs are validated ->
-//       either error messages appear under the bad fields, or the
-//       results card appears.
+//
+// WHAT THIS FILE DOES
+// The Main screen: the pay calculator UI.
+//
+// HOW IT WORKS (the flow when Calculate is pressed)
+//   1. The user types hours, hourly rate and tax rate (%).
+//   2. VALIDATE  -> validateInputs()  (utils/validateInputs.js)
+//   3. If invalid -> show a red message under each bad field, STOP.
+//   4. CALCULATE -> calculatePay()    (utils/payCalculator.js)
+//   5. Save the result in state -> React re-renders -> results card shows.
+//
+// This file only handles the SCREEN. The rules (validation and math) live
+// in /utils, so each part has one job.
 
 import { useState } from 'react';
 import {
@@ -17,8 +26,8 @@ import {
 import { calculatePay } from '../utils/payCalculator';
 import { validateInputs } from '../utils/validateInputs';
 
-// One labelled input with an optional error message underneath.
-// Used 3 times below, so the screen code isn't repeated.
+// FIELD: one labelled input with an error message underneath (if any).
+// A reusable component: used 3 times below, so the code isn't repeated.
 function Field({ label, value, onChangeText, placeholder, error }) {
   return (
     <View>
@@ -34,7 +43,8 @@ function Field({ label, value, onChangeText, placeholder, error }) {
         placeholder={placeholder}
         keyboardType="decimal-pad" // shows the number keyboard on Android
       />
-      {/* Only render the error text if there IS an error. */}
+      {/* VALIDATION ON SCREEN: `error && ...` only draws the red text
+          when this field HAS an error (error is null when it's fine). */}
       {error && <Text style={styles.errorText}>{error}</Text>}
     </View>
   );
@@ -45,13 +55,22 @@ function formatMoney(amount) {
   return `$${amount.toFixed(2)}`;
 }
 
-// A small reusable component for one line of the results card.
-// Props are the "inputs" of a component: <ResultRow label="Pay" value={...} />
-function ResultRow({ label, value, highlight }) {
+// RESULT ROW: one line of the results card (label left, amount right).
+// Props are a component's "inputs": <ResultRow label="Pay" value={800} />
+//
+// STYLING: colours match my Assignment 1 results card. Only the AMOUNT is
+// coloured (overtime = orange, total = green, tax = red); labels stay grey.
+//   - `variant` is the NAME of a colour style: 'overtime', 'total' or 'tax'.
+//   - styles[variant] looks that style up by name, e.g. styles['tax'].
+//   - It goes LAST in the style array, so its colour overrides the default.
+//   - Pay has no variant -> styles[undefined] is undefined, which React
+//     Native ignores, so Pay keeps the default dark colour.
+function ResultRow({ label, value, variant }) {
+  const isTotal = variant === 'total';
   return (
     <View style={styles.resultRow}>
-      <Text style={[styles.resultLabel, highlight && styles.highlight]}>{label}</Text>
-      <Text style={[styles.resultValue, highlight && styles.highlight]}>
+      <Text style={[styles.resultLabel, isTotal && styles.totalLabel]}>{label}</Text>
+      <Text style={[styles.resultValue, styles[variant]]}>
         {formatMoney(value)}
       </Text>
     </View>
@@ -80,24 +99,27 @@ export default function MainScreen() {
     // Close the on-screen keyboard so it doesn't cover the results.
     Keyboard.dismiss();
 
-    // 1) VALIDATE: turn the text into numbers, or get error messages.
-    //    (Tax % -> decimal happens inside validateInputs.)
+    // STEP 1) VALIDATE: turn the text into numbers, or get error messages.
+    //         (Tax % -> decimal, e.g. 13 -> 0.13, happens inside validateInputs.)
     const { isValid, values, errors: newErrors } = validateInputs(
       hours,
       hourlyRate,
       taxRate
     );
+    // Save the messages in state so each Field shows its own error
+    // (or clears an old one once the user fixes it).
     setErrors(newErrors);
 
-    // 2) If anything is wrong, hide old results and stop here.
-    //    This "early return" is what prevents NaN or a crash.
+    // STEP 2) If anything is wrong, hide old results and STOP here.
+    //         This "early return" means calculatePay never gets bad data,
+    //         so the app can't show $NaN or crash.
     if (!isValid) {
       setResult(null);
       return;
     }
 
-    // 3) CALCULATE with clean numbers. Saving to state makes React
-    //    re-render and show the results card.
+    // STEP 3) CALCULATE with clean numbers. Saving to state makes React
+    //         re-render and show the results card.
     setResult(calculatePay(values.hours, values.hourlyRate, values.taxRate));
   }
 
@@ -145,15 +167,20 @@ export default function MainScreen() {
         <View style={styles.resultsCard}>
           <Text style={styles.resultsTitle}>Results</Text>
           <ResultRow label="Pay" value={result.pay} />
-          <ResultRow label="Overtime pay" value={result.overtimePay} />
-          <ResultRow label="Total pay" value={result.totalPay} highlight />
-          <ResultRow label="Tax" value={result.tax} />
+          <ResultRow label="Overtime pay" value={result.overtimePay} variant="overtime" />
+          {/* Divider line above the total, like Assignment 1 */}
+          <View style={styles.divider} />
+          <ResultRow label="Total pay" value={result.totalPay} variant="total" />
+          <ResultRow label="Tax" value={result.tax} variant="tax" />
         </View>
       )}
     </ScrollView>
   );
 }
 
+// ---------- STYLES ----------
+// StyleSheet.create works like CSS, but property names are camelCase
+// (backgroundColor, fontSize) and sizes are plain numbers (no "px").
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
@@ -216,20 +243,37 @@ const styles = StyleSheet.create({
   resultRow: {
     flexDirection: 'row', // label on the left, value on the right
     justifyContent: 'space-between',
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eef0f5',
+    alignItems: 'center',
+    paddingVertical: 6,
   },
   resultLabel: {
-    fontSize: 16,
-    color: '#444',
+    fontSize: 15,
+    color: '#475569', // grey label
   },
   resultValue: {
     fontSize: 16,
-    fontWeight: '600',
-  },
-  highlight: {
-    color: '#1e6fd9',
     fontWeight: 'bold',
+    color: '#0F172A', // default amount colour (Pay)
+  },
+  totalLabel: {
+    fontSize: 17,
+    fontWeight: 'bold',
+    color: '#0F172A',
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#E2E8F0',
+    marginVertical: 8,
+  },
+  // Amount colours, same as Assignment 1's colors.xml
+  overtime: {
+    color: '#D97706', // orange
+  },
+  total: {
+    color: '#059669', // green
+    fontSize: 18,
+  },
+  tax: {
+    color: '#DC2626', // red
   },
 });

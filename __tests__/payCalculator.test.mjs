@@ -25,7 +25,7 @@ test('more than 40 hours: overtime at 1.5x', () => {
   assert.equal(result.pay, 800); // 40 x 20
   assert.equal(result.overtimePay, 150); // 5 x 20 x 1.5
   assert.equal(result.totalPay, 950); // 800 + 150
-  assert.equal(result.tax, 80); // tax is on regular pay: 800 x 0.10
+  assert.equal(result.tax, 95); // tax is on total pay: 950 x 0.10
 });
 
 test('zero hours gives zero pay', () => {

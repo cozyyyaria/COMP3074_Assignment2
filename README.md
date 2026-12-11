@@ -21,9 +21,9 @@ It has two screens, **Main** (the calculator) and **About** (name and student ID
 | More than 40 | `40 × rate` | `(hours − 40) × rate × 1.5` |
 
 - `total pay = pay + overtime pay`
-- `tax = pay × tax rate` (tax rate is entered as a percentage, e.g. `13` means 13%)
+- `tax = total pay × tax rate` (tax rate is entered as a percentage, e.g. `13` means 13%)
 
-**Example:** 45 hours at $20/h with 13% tax gives Pay $800.00, Overtime $150.00, Total $950.00, Tax $104.00.
+**Example:** 45 hours at $20/h with 13% tax gives Pay $800.00, Overtime $150.00, Total $950.00, Tax $123.50.
 
 ## Running on the Android Emulator
 
@@ -71,7 +71,7 @@ __tests__/                 Unit tests for the two utils files
 1. Launch the app on the Android Emulator.
 2. Enter hours, hourly rate and tax rate.
 3. **40 hours or fewer:** e.g. 35 h, $20, 10% gives Pay $700.00, Overtime $0.00, Total $700.00, Tax $70.00.
-4. **More than 40 hours:** e.g. 45 h, $20, 13% gives Pay $800.00, Overtime $150.00, Total $950.00, Tax $104.00.
+4. **More than 40 hours:** e.g. 45 h, $20, 13% gives Pay $800.00, Overtime $150.00, Total $950.00, Tax $123.50.
 5. Open the drawer (☰), then tap **About** to show the name and student ID.
 6. Go back to Main with **Back to Calculator** (or the drawer's *Pay Calculator* item).
 7. *(Optional)* Leave a field empty or type letters to show the validation messages.
